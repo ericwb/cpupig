@@ -21,6 +21,24 @@ It's a single native Rust binary for macOS and Linux.
 
 ## Install
 
+**macOS**, with [Homebrew](https://brew.sh):
+
+```sh
+brew install ericwb/tap/cpupig
+```
+
+Upgrade later with `brew upgrade cpupig`. (This also works with Homebrew on Linux.)
+
+**Linux** (or macOS without Homebrew): prebuilt binaries for Linux (x86_64, ARM64) and macOS (Intel, Apple Silicon) are attached to each [release](https://github.com/ericwb/cpupig/releases):
+
+```sh
+tar -xzf cpupig-*.tar.gz && cp cpupig-*/cpupig ~/.local/bin/
+```
+
+The macOS binaries aren't notarized. If Gatekeeper blocks one, run `xattr -d com.apple.quarantine cpupig`.
+
+Or build from source:
+
 ```sh
 cargo install --path .        # puts cpupig in ~/.cargo/bin
 # or build and copy it yourself:
@@ -51,4 +69,4 @@ On macOS, ordinary users can't read the stats of other users' processes (for exa
 
 Set `NO_COLOR` or pass `--no-color` to turn off colors.
 
-Run `cpupig --help` for the full reference. The man pages are in [`man/`](man/).
+Run `cpupig --help` for the full reference, or `man cpupig` if you installed with Homebrew. The man pages are also in [`man/`](man/).
