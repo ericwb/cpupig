@@ -1,0 +1,25 @@
+[package]
+name = "cpupig"
+# Placeholder: the real version comes from the release tag (see the release
+# workflow and the Homebrew formula). Don't bump this by hand.
+version = "0.0.0-dev"
+edition = "2024"
+rust-version = "1.85"
+description = "Show how busy your CPU is, and the processes hogging it."
+license = "GPL-3.0-only"
+repository = "https://github.com/ericwb/cpupig"
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+libc = "0.2"
+sysinfo = "0.33"
+
+[dev-dependencies]
+clap_mangen = "0.3"
+roff = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+

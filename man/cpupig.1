@@ -1,0 +1,91 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH cpupig 1  "cpupig " 
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.SH NAME
+cpupig \- Show how busy your CPU is, and the processes hogging it.
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.SH SYNOPSIS
+\fBcpupig\fR [\fB\-n\fR|\fB\-\-num\fR] [\fB\-g\fR|\fB\-\-group\fR] [\fB\-u\fR|\fB\-\-user\fR] [\fB\-f\fR|\fB\-\-filter\fR] [\fB\-c\fR|\fB\-\-cores\fR] [\fB\-t\fR|\fB\-\-time\fR] [\fB\-s\fR|\fB\-\-sample\fR] [\fB\-w\fR|\fB\-\-watch\fR] [\fB\-\-no\-color\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fIsubcommands\fR]
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.SH DESCRIPTION
+Show how busy your CPU is, and the processes hogging it.
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.SH OPTIONS
+.TP
+\fB\-n\fR, \fB\-\-num\fR \fI<NUM>\fR [default: 10]
+How many pigs to show
+.TP
+\fB\-g\fR, \fB\-\-group\fR
+Group processes by app name (e.g. all Chrome helpers together)
+.TP
+\fB\-u\fR, \fB\-\-user\fR
+Only show your own processes
+.TP
+\fB\-f\fR, \fB\-\-filter\fR \fI<TEXT>\fR
+Only show processes whose name contains this text (case\-insensitive)
+.TP
+\fB\-c\fR, \fB\-\-cores\fR
+Show how busy each core is
+.TP
+\fB\-t\fR, \fB\-\-time\fR
+Rank by total CPU time used instead of current use
+.TP
+\fB\-s\fR, \fB\-\-sample\fR \fI<SECS>\fR [default: 1]
+How long to measure for
+.TP
+\fB\-w\fR, \fB\-\-watch\fR [\fI<SECS>\fR]
+Refresh continuously, every SECS seconds
+.TP
+\fB\-\-no\-color\fR
+Disable colors
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.SH SUBCOMMANDS
+.TP
+cpupig\-kill(1)
+Kill a pig by PID or by process/app name (asks first)
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.SH NOTES
+.PP
+Per\-process CPU is a percentage of one core, as in top, so a process using two whole cores shows 200%. The bar at the top is the whole machine.
+.PP
+CPU use is measured over a short sample, one second by default. Use a longer \-\-sample for a steadier reading. Processes that start and exit within the sample aren\*(Aqt listed.
+.PP
+Pig snouts mark heavy hitters: one for half a core or more, two for about one core, three for about two.
+.PP
+TIME is all the CPU time a process has used since it started, which shows up the pigs that are quiet right now.
+.PP
+On macOS, ordinary users can\*(Aqt read the stats of other users\*(Aq processes (for example WindowServer). cpupig hides them, says how many it hid and about how much CPU they used, and shows them when run with sudo.
+.PP
+Set NO_COLOR or pass \-\-no\-color to turn off colors.
+.SH EXAMPLES
+.TP
+\fBcpupig \-n 25\fR
+Show the top 25
+.TP
+\fBcpupig \-g \-w\fR
+Group by app, refreshing every 2 seconds
+.TP
+\fBcpupig \-c\fR
+Also show how busy each core is
+.TP
+\fBcpupig \-s 10\fR
+Measure over 10 seconds
+.TP
+\fBcpupig \-t\fR
+Rank by total CPU time used
+.TP
+\fBcpupig kill 1234\fR
+Kill PID 1234 with SIGTERM (asks first)
+.TP
+\fBcpupig kill Slack \-9 \-y\fR
+SIGKILL every Slack process without asking
