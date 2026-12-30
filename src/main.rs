@@ -424,6 +424,8 @@ fn load_average() -> Option<[f64; 3]> {
 struct Proc {
     pid: u32,
     user: String,
+    /// The owner's user id, if we could read it.
+    uid: Option<u32>,
     /// Percent of one core over the sample.
     cpu: f64,
     /// CPU time used since the process started.
@@ -547,6 +549,7 @@ impl Sampler {
                         .and_then(|u| self.users.get_user_by_id(u))
                         .map(|u| u.name().to_string())
                         .unwrap_or_else(|| "?".into()),
+                    uid: p.user_id().map(|u| **u),
                     time: *self.times.get(&pid)?,
                     cpu: self.usage.get(&pid).copied().unwrap_or(0.0),
                     name: display_name(p),
@@ -618,12 +621,6 @@ fn group(procs: Vec<Proc>) -> Vec<Proc> {
     groups.into_values().collect()
 }
 
-fn current_user() -> String {
-    std::env::var("USER")
-        .or_else(|_| std::env::var("LOGNAME"))
-        .unwrap_or_default()
-}
-
 // ------------------------------------------------------------------ rendering
 
 fn render(args: &ViewArgs, sampler: &Sampler) -> String {
@@ -633,8 +630,10 @@ fn render(args: &ViewArgs, sampler: &Sampler) -> String {
     let mut procs = sampler.processes();
     let visible: f64 = procs.iter().map(|p| p.cpu).sum();
     if args.user {
-        let me = current_user();
-        procs.retain(|p| p.user == me);
+        // Ask the kernel who we are: $USER can be unset or wrong.
+        // SAFETY: geteuid has no preconditions.
+        let me = unsafe { libc::geteuid() };
+        procs.retain(|p| p.uid == Some(me));
     }
     if let Some(f) = &args.filter {
         let f = f.to_lowercase();
@@ -903,6 +902,7 @@ mod tests {
         Proc {
             pid,
             user: user.into(),
+            uid: None,
             cpu,
             time: Duration::from_secs(secs),
             name: name.into(),
